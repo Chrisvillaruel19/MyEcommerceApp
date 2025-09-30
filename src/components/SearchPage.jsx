@@ -10,7 +10,9 @@ function SearchPage() {
   useEffect(() => {
     const fetchSearch = async () => {
       try {
-        const res = await fetch(`https://dummyjson.com/products/search?q=${query}`);
+        const res = await fetch(
+          `https://dummyjson.com/products/search?q=${query}`
+        );
         const data = await res.json();
         setResults(data.products);
         setLoading(false);
@@ -26,9 +28,7 @@ function SearchPage() {
 
   return (
     <div>
-      <h2 className="text-2xl font-bold mb-4">
-        Search Results for "{query}"
-      </h2>
+      <h2 className="text-2xl font-bold mb-4">Search Results for "{query}"</h2>
       {results.length === 0 ? (
         <p>No products found.</p>
       ) : (
