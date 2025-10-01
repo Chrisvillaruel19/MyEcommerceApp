@@ -5,19 +5,43 @@ function ProductList({ addToCart }) {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("all");
-  const [maxPrice, setMaxPrice] = useState(1000);
+  const [maxPrice, setMaxPrice] = useState(2000);
   const [currentPage, setCurrentPage] = useState(1);
 
-  const itemsPerPage = 8; // Products per page
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
-  // Fetch products
+  const itemsPerPage = 8;
+
   useEffect(() => {
-    fetch("https://dummyjson.com/products?limit=200")
-      .then((res) => res.json())
-      .then((data) => setProducts(data.products));
+    setLoading(true);
+    setError(null);
+
+    fetch("https://dummyjson.com/products?limit=100")
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch products");
+        return res.json();
+      })
+      .then((data) => {
+        setProducts(data.products || []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message || "Error fetching products");
+        setLoading(false);
+      });
   }, []);
 
-  // Filter products
+  // Derived categories (dynamic)
+  const categories = [
+    "all",
+    ...Array.from(new Set(products.map((p) => p.category))),
+  ];
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [search, category, maxPrice]);
+
   const filteredProducts = products.filter((p) => {
     const matchesSearch =
       p.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -25,25 +49,27 @@ function ProductList({ addToCart }) {
 
     const matchesCategory = category === "all" ? true : p.category === category;
 
-    const matchesPrice = p.price <= maxPrice;
+    const matchesPrice = Number(p.price) <= Number(maxPrice);
 
     return matchesSearch && matchesCategory && matchesPrice;
   });
 
-  // Pagination logic
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredProducts.length / itemsPerPage)
+  );
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedProducts = filteredProducts.slice(
     startIndex,
     startIndex + itemsPerPage
   );
 
-  const totalPages = Math.ceil(filteredProducts.length / itemsPerPage);
+  if (loading) return <p>Loading products...</p>;
+  if (error) return <p className="text-red-600">Error: {error}</p>;
 
   return (
     <div>
-      {/* Filters */}
       <div className="flex flex-wrap gap-4 mb-6 items-center">
-        {/* Search */}
         <input
           type="text"
           placeholder="Search products..."
@@ -51,36 +77,29 @@ function ProductList({ addToCart }) {
           onChange={(e) => setSearch(e.target.value)}
           className="border px-3 py-2 rounded w-1/3"
         />
-
-        {/* Category */}
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
           className="border px-3 py-2 rounded"
         >
-          <option value="all">All Categories</option>
-          <option value="smartphones">Smartphones</option>
-          <option value="laptops">Laptops</option>
-          <option value="fragrances">Fragrances</option>
-          <option value="skincare">Skincare</option>
-          <option value="groceries">Groceries</option>
-          <option value="home-decoration">Home Decoration</option>
+          {categories.map((cat) => (
+            <option key={cat} value={cat}>
+              {cat === "all" ? "All Categories" : cat}
+            </option>
+          ))}
         </select>
-
-        {/* Price Filter */}
         <div>
           <label className="mr-2">Max Price: ${maxPrice}</label>
           <input
             type="range"
-            min="50"
-            max="2000"
+            min="0"
+            max="5000"
             value={maxPrice}
             onChange={(e) => setMaxPrice(Number(e.target.value))}
           />
         </div>
       </div>
 
-      {/* Product Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
         {paginatedProducts.map((product) => (
           <ProductCard
@@ -91,8 +110,15 @@ function ProductList({ addToCart }) {
         ))}
       </div>
 
-      {/* Pagination */}
-      <div className="flex justify-center mt-6 space-x-2">
+      <div className="flex justify-center mt-6 space-x-2 items-center">
+        <button
+          onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+          className="px-3 py-1 rounded bg-gray-200"
+          disabled={currentPage === 1}
+        >
+          Prev
+        </button>
+
         {Array.from({ length: totalPages }, (_, index) => (
           <button
             key={index + 1}
@@ -106,6 +132,14 @@ function ProductList({ addToCart }) {
             {index + 1}
           </button>
         ))}
+
+        <button
+          onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+          className="px-3 py-1 rounded bg-gray-200"
+          disabled={currentPage === totalPages}
+        >
+          Next
+        </button>
       </div>
     </div>
   );

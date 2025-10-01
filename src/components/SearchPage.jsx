@@ -1,30 +1,44 @@
 import { useParams } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import ProductCard from "./ProductCard";
 
-function SearchPage() {
+function SearchPage({ addToCart }) {
   const { query } = useParams();
   const [results, setResults] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(query));
+  const [error, setError] = useState(null);
 
   useEffect(() => {
-    const fetchSearch = async () => {
-      try {
-        const res = await fetch(
-          `https://dummyjson.com/products/search?q=${query}`
-        );
-        const data = await res.json();
-        setResults(data.products);
-        setLoading(false);
-      } catch (err) {
-        console.error("Error fetching search results:", err);
-      }
-    };
+    if (!query) {
+      setResults([]);
+      setLoading(false);
+      return;
+    }
 
-    fetchSearch();
+    setLoading(true);
+    setError(null);
+
+    fetch(
+      `https://dummyjson.com/products/search?q=${encodeURIComponent(query)}`
+    )
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to fetch search results");
+        return res.json();
+      })
+      .then((data) => {
+        setResults(data.products || []);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message || "Error fetching search results");
+        setLoading(false);
+      });
   }, [query]);
 
+  if (!query)
+    return <p>Type a search in the product list to look for products.</p>;
   if (loading) return <p>Loading search results...</p>;
+  if (error) return <p className="text-red-600">Error: {error}</p>;
 
   return (
     <div>
@@ -34,7 +48,11 @@ function SearchPage() {
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
           {results.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              addToCart={addToCart}
+            />
           ))}
         </div>
       )}
