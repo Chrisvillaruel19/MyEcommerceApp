@@ -12,7 +12,7 @@ function ProductList({ addToCart }) {
 
   // Fetch products
   useEffect(() => {
-    fetch("https://dummyjson.com/products?limit=100")
+    fetch("https://dummyjson.com/products?limit=200")
       .then((res) => res.json())
       .then((data) => setProducts(data.products));
   }, []);
@@ -23,8 +23,7 @@ function ProductList({ addToCart }) {
       p.title.toLowerCase().includes(search.toLowerCase()) ||
       p.description.toLowerCase().includes(search.toLowerCase());
 
-    const matchesCategory =
-      category === "all" ? true : p.category === category;
+    const matchesCategory = category === "all" ? true : p.category === category;
 
     const matchesPrice = p.price <= maxPrice;
 

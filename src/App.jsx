@@ -32,13 +32,25 @@ function App() {
       {/* Main Content */}
       <main className="flex-1 p-6 bg-gray-50">
         <Routes>
-  <Route path="/" element={<ProductList addToCart={addToCart} />} />
-  <Route path="/product/:id" element={<ProductDetails addToCart={addToCart} />} />
-  <Route path="/cart" element={<Cart cart={cart} removeFromCart={removeFromCart} checkout={checkout} />} />
-  <Route path="/search" element={<SearchPage />} />
-  <Route path="/search/:query" element={<SearchPage />} /> {/* 👈 NEW */}
-</Routes>
-
+          <Route path="/" element={<ProductList addToCart={addToCart} />} />
+          <Route
+            path="/product/:id"
+            element={<ProductDetails addToCart={addToCart} />}
+          />
+          <Route
+            path="/cart"
+            element={
+              <Cart
+                cart={cart}
+                removeFromCart={removeFromCart}
+                checkout={checkout}
+              />
+            }
+          />
+          <Route path="/search" element={<SearchPage />} />
+          <Route path="/search/:query" element={<SearchPage />} />{" "}
+          {/* 👈 NEW */}
+        </Routes>
       </main>
 
       {/* Footer */}
